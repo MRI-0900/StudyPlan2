@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyPal - Aplikasi Mahasiswa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#1E40AF',
+                        accent: '#60A5FA',
+                        naruto: '#FF6B35'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .bounce { animation: bounce 1s infinite; }
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px); } 60% { transform: translateY(-5px); } }
+        .pulse-ring { animation: pulse-ring 1.5s ease-out infinite; }
+        @keyframes pulse-ring { 0% { transform: scale(0.33); } 80%, 100% { opacity: 0; } }
+        .alarm-modal { backdrop-filter: blur(10px); }
+        .naruto-spin { animation: narutoSpin 2s linear infinite; }
+        @keyframes narutoSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .music-wave { animation: musicWave 1s ease-in-out infinite alternate; }
+        @keyframes musicWave { from { transform: scaleY(0.5); } to { transform: scaleY(1.5); } }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-lg border-b-4 border-primary">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">📚</span>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-800">StudyPal</h1>
+                    <!-- Naruto Character -->
+                    <div class="hidden md:block">
+                        <svg width="40" height="40" viewBox="0 0 100 100" class="bounce">
+                            <!-- Naruto Head -->
+                            <circle cx="50" cy="40" r="25" fill="#FDBCB4"/>
+                            <!-- Hair -->
+                            <path d="M25 35 Q30 15 50 20 Q70 15 75 35 Q70 25 50 25 Q30 25 25 35" fill="#FFD700"/>
+                            <!-- Eyes -->
+                            <circle cx="42" cy="38" r="3" fill="#000"/>
+                            <circle cx="58" cy="38" r="3" fill="#000"/>
+                            <!-- Whiskers -->
+                            <line x1="35" y1="42" x2="40" y2="40" stroke="#000" stroke-width="1"/>
+                            <line x1="35" y1="46" x2="40" y2="46" stroke="#000" stroke-width="1"/>
+                            <line x1="60" y1="40" x2="65" y2="42" stroke="#000" stroke-width="1"/>
+                            <line x1="60" y1="46" x2="65" y2="46" stroke="#000" stroke-width="1"/>
+                            <!-- Headband -->
+                            <rect x="30" y="25" width="40" height="8" fill="#000"/>
+                            <circle cx="50" cy="29" r="4" fill="#C0C0C0"/>
+                            <!-- Body -->
+                            <rect x="40" y="60" width="20" height="30" fill="#FF6B35" rx="5"/>
+                            <!-- Arms -->
+                            <rect x="25" y="65" width="15" height="8" fill="#FDBCB4" rx="4"/>
+                            <rect x="60" y="65" width="15" height="8" fill="#FDBCB4" rx="4"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div id="current-time" class="text-sm text-gray-600 bg-gray-100 px-3 py-1 rounded-lg">
+                        <span class="font-medium">WIT:</span> <span id="time-display"></span>
+                    </div>
+                    <p class="text-gray-600 hidden lg:block">Aplikasi Manajemen Kuliah & Tugas</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Alarm Modal -->
+    <div id="alarm-modal" class="fixed inset-0 bg-black bg-opacity-50 alarm-modal z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-2xl p-8 max-w-md mx-4 text-center shadow-2xl">
+            <div class="mb-6 relative">
+                <!-- Animated Naruto with spinning effect -->
+                <svg width="120" height="120" viewBox="0 0 100 100" class="mx-auto naruto-spin">
+                    <circle cx="50" cy="40" r="25" fill="#FDBCB4"/>
+                    <path d="M25 35 Q30 15 50 20 Q70 15 75 35 Q70 25 50 25 Q30 25 25 35" fill="#FFD700"/>
+                    <circle cx="42" cy="38" r="3" fill="#000"/>
+                    <circle cx="58" cy="38" r="3" fill="#000"/>
+                    <line x1="35" y1="42" x2="40" y2="40" stroke="#000" stroke-width="1"/>
+                    <line x1="35" y1="46" x2="40" y2="46" stroke="#000" stroke-width="1"/>
+                    <line x1="60" y1="40" x2="65" y2="42" stroke="#000" stroke-width="1"/>
+                    <line x1="60" y1="46" x2="65" y2="46" stroke="#000" stroke-width="1"/>
+                    <rect x="30" y="25" width="40" height="8" fill="#000"/>
+                    <circle cx="50" cy="29" r="4" fill="#C0C0C0"/>
+                    <rect x="40" y="60" width="20" height="30" fill="#FF6B35" rx="5"/>
+                    <rect x="25" y="65" width="15" height="8" fill="#FDBCB4" rx="4"/>
+                    <rect x="60" y="65" width="15" height="8" fill="#FDBCB4" rx="4"/>
+                </svg>
+                
+                <!-- Music waves animation -->
+                <div class="absolute -top-2 -left-2 flex space-x-1">
+                    <div class="w-1 h-4 bg-naruto music-wave" style="animation-delay: 0s;"></div>
+                    <div class="w-1 h-6 bg-naruto music-wave" style="animation-delay: 0.1s;"></div>
+                    <div class="w-1 h-3 bg-naruto music-wave" style="animation-delay: 0.2s;"></div>
+                </div>
+                <div class="absolute -top-2 -right-2 flex space-x-1">
+                    <div class="w-1 h-3 bg-naruto music-wave" style="animation-delay: 0.3s;"></div>
+                    <div class="w-1 h-6 bg-naruto music-wave" style="animation-delay: 0.4s;"></div>
+                    <div class="w-1 h-4 bg-naruto music-wave" style="animation-delay: 0.5s;"></div>
+                </div>
+            </div>
+            
+            <h2 class="text-2xl font-bold text-naruto mb-2">🎵 Silhouette! 🎵</h2>
+            <p class="text-lg font-semibold text-gray-700 mb-2">⏰ Waktunya Kuliah!</p>
+            <p id="alarm-message" class="text-gray-700 mb-6 text-lg"></p>
+            
+            <!-- Music control -->
+            <div class="mb-4">
+                <p class="text-sm text-gray-600 mb-2">🎶 Playing: Naruto Shippuden OP 16 - Silhouette</p>
+                <button onclick="toggleMusic()" id="music-toggle" class="bg-naruto hover:bg-orange-600 text-white px-4 py-2 rounded-lg text-sm mr-2">
+                    🔊 Pause Music
+                </button>
+            </div>
+            
+            <button onclick="dismissAlarm()" class="bg-primary hover:bg-secondary text-white font-bold py-3 px-6 rounded-lg transition-colors duration-200">
+                Siap Berangkat! 🏃‍♂️
+            </button>
+        </div>
+    </div>
+
+    <!-- Hidden audio element for Silhouette melody -->
+    <audio id="silhouette-audio" loop>
+        <source id="audio-source" type="audio/mpeg">
+    </audio>
+
+    <div class="container mx-auto px-4 py-8">
+        <!-- Navigation Tabs -->
+        <div class="bg-white rounded-xl shadow-lg mb-8 overflow-hidden">
+            <div class="flex flex-wrap border-b">
+                <button onclick="showTab('schedule')" id="tab-schedule" class="tab-button flex-1 px-6 py-4 text-center font-medium transition-all duration-200 bg-primary text-white">
+                    📅 Jadwal Kuliah
+                </button>
+                <button onclick="showTab('todo')" id="tab-todo" class="tab-button flex-1 px-6 py-4 text-center font-medium transition-all duration-200 text-gray-600 hover:bg-gray-50">
+                    ✅ To-Do List
+                </button>
+                <button onclick="showTab('summary')" id="tab-summary" class="tab-button flex-1 px-6 py-4 text-center font-medium transition-all duration-200 text-gray-600 hover:bg-gray-50">
+                    📋 Rangkuman Tugas
+                </button>
+            </div>
+        </div>
+
+        <!-- Schedule Tab -->
+        <div id="schedule-tab" class="tab-content">
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">Tambah Mata Kuliah Baru</h2>
+                <div class="bg-blue-50 border-l-4 border-primary p-4 mb-4 rounded">
+                    <p class="text-sm text-blue-800">
+                        🎵 <strong>Fitur Alarm:</strong> Lagu "Silhouette" akan diputar 5 menit sebelum jadwal kuliah dimulai (WIT)
+                    </p>
+                </div>
+                <form id="course-form" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <select id="day-select" class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                        <option value="">Pilih Hari</option>
+                        <option value="Senin">Senin</option>
+                        <option value="Selasa">Selasa</option>
+                        <option value="Rabu">Rabu</option>
+                        <option value="Kamis">Kamis</option>
+                        <option value="Jumat">Jumat</option>
+                    </select>
+                    <input type="text" id="course-name" placeholder="Nama Mata Kuliah" class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                    <input type="text" id="lecturer-name" placeholder="Nama Dosen" class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                    <input type="time" id="course-time" class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                    <button type="submit" class="md:col-span-4 bg-primary hover:bg-secondary text-white font-medium py-3 px-6 rounded-lg transition-colors duration-200">
+                        Tambah Mata Kuliah
+                    </button>
+                </form>
+            </div>
+
+            <!-- Schedule Display -->
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+                <div class="day-column bg-white rounded-xl shadow-lg p-4" data-day="Senin">
+                    <h3 class="font-bold text-lg text-center mb-4 text-primary border-b-2 border-primary pb-2">Senin</h3>
+                    <div class="courses-list space-y-3"></div>
+                </div>
+                <div class="day-column bg-white rounded-xl shadow-lg p-4" data-day="Selasa">
+                    <h3 class="font-bold text-lg text-center mb-4 text-primary border-b-2 border-primary pb-2">Selasa</h3>
+                    <div class="courses-list space-y-3"></div>
+                </div>
+                <div class="day-column bg-white rounded-xl shadow-lg p-4" data-day="Rabu">
+                    <h3 class="font-bold text-lg text-center mb-4 text-primary border-b-2 border-primary pb-2">Rabu</h3>
+                    <div class="courses-list space-y-3"></div>
+                </div>
+                <div class="day-column bg-white rounded-xl shadow-lg p-4" data-day="Kamis">
+                    <h3 class="font-bold text-lg text-center mb-4 text-primary border-b-2 border-primary pb-2">Kamis</h3>
+                    <div class="courses-list space-y-3"></div>
+                </div>
+                <div class="day-column bg-white rounded-xl shadow-lg p-4" data-day="Jumat">
+                    <h3 class="font-bold text-lg text-center mb-4 text-primary border-b-2 border-primary pb-2">Jumat</h3>
+                    <div class="courses-list space-y-3"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Todo Tab -->
+        <div id="todo-tab" class="tab-content hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">Tambah Tugas Baru</h2>
+                <form id="todo-form" class="flex flex-col md:flex-row gap-4">
+                    <input type="text" id="todo-input" placeholder="Masukkan tugas baru..." class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                    <button type="submit" class="bg-primary hover:bg-secondary text-white font-medium py-3 px-6 rounded-lg transition-colors duration-200">
+                        Tambah Tugas
+                    </button>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">Daftar Tugas</h2>
+                <div id="todo-list" class="space-y-3">
+                    <p class="text-gray-500 text-center py-8">Belum ada tugas. Tambahkan tugas pertama Anda!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Tab -->
+        <div id="summary-tab" class="tab-content hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">Tambah Tugas per Hari</h2>
+                <form id="daily-task-form" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <select id="task-day-select" class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                        <option value="">Pilih Hari</option>
+                        <option value="Senin">Senin</option>
+                        <option value="Selasa">Selasa</option>
+                        <option value="Rabu">Rabu</option>
+                        <option value="Kamis">Kamis</option>
+                        <option value="Jumat">Jumat</option>
+                    </select>
+                    <input type="text" id="daily-task-input" placeholder="Tugas untuk hari ini..." class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                    <button type="submit" class="bg-primary hover:bg-secondary text-white font-medium py-3 px-6 rounded-lg transition-colors duration-200">
+                        Tambah Tugas Harian
+                    </button>
+                </form>
+            </div>
+
+            <!-- Daily Tasks Display -->
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+                <div class="daily-tasks-column bg-white rounded-xl shadow-lg p-4" data-day="Senin">
+                    <h3 class="font-bold text-lg text-center mb-4 text-primary border-b-2 border-primary pb-2">Senin</h3>
+                    <div class="daily-tasks-list space-y-2"></div>
+                </div>
+                <div class="daily-tasks-column bg-white rounded-xl shadow-lg p-4" data-day="Selasa">
+                    <h3 class="font-bold text-lg text-center mb-4 text-primary border-b-2 border-primary pb-2">Selasa</h3>
+                    <div class="daily-tasks-list space-y-2"></div>
+                </div>
+                <div class="daily-tasks-column bg-white rounded-xl shadow-lg p-4" data-day="Rabu">
+                    <h3 class="font-bold text-lg text-center mb-4 text-primary border-b-2 border-primary pb-2">Rabu</h3>
+                    <div class="daily-tasks-list space-y-2"></div>
+                </div>
+                <div class="daily-tasks-column bg-white rounded-xl shadow-lg p-4" data-day="Kamis">
+                    <h3 class="font-bold text-lg text-center mb-4 text-primary border-b-2 border-primary pb-2">Kamis</h3>
+                    <div class="daily-tasks-list space-y-2"></div>
+                </div>
+                <div class="daily-tasks-column bg-white rounded-xl shadow-lg p-4" data-day="Jumat">
+                    <h3 class="font-bold text-lg text-center mb-4 text-primary border-b-2 border-primary pb-2">Jumat</h3>
+                    <div class="daily-tasks-list space-y-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        let courses = JSON.parse(localStorage.getItem('courses')) || {};
+        let todos = JSON.parse(localStorage.getItem('todos')) || [];
+        let dailyTasks = JSON.parse(localStorage.getItem('dailyTasks')) || {};
+        let checkedAlarms = new Set();
+        let silhouetteAudio = null;
+        let isPlaying = false;
+
+        // Create Silhouette melody using Web Audio API
+        function createSilhouetteMelody() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // Silhouette opening melody notes (simplified version)
+            const melody = [
+                {freq: 523.25, duration: 0.5}, // C5
+                {freq: 587.33, duration: 0.5}, // D5
+                {freq: 659.25, duration: 0.5}, // E5
+                {freq: 698.46, duration: 0.5}, // F5
+                {freq: 783.99, duration: 1.0}, // G5
+                {freq: 659.25, duration: 0.5}, // E5
+                {freq: 587.33, duration: 0.5}, // D5
+                {freq: 523.25, duration: 1.0}, // C5
+                {freq: 440.00, duration: 0.5}, // A4
+                {freq: 493.88, duration: 0.5}, // B4
+                {freq: 523.25, duration: 1.5}, // C5
+                {freq: 0, duration: 0.5}, // Rest
+                {freq: 659.25, duration: 0.5}, // E5
+                {freq: 698.46, duration: 0.5}, // F5
+                {freq: 783.99, duration: 0.5}, // G5
+                {freq: 880.00, duration: 1.0}, // A5
+                {freq: 783.99, duration: 0.5}, // G5
+                {freq: 698.46, duration: 0.5}, // F5
+                {freq: 659.25, duration: 1.0}, // E5
+                {freq: 587.33, duration: 0.5}, // D5
+                {freq: 523.25, duration: 1.5}, // C5
+            ];
+            
+            let currentTime = audioContext.currentTime;
+            let isPlaying = false;
+            
+            function playMelody() {
+                if (isPlaying) return;
+                isPlaying = true;
+                
+                melody.forEach((note, index) => {
+                    if (note.freq > 0) {
+                        const oscillator = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        
+                        oscillator.frequency.value = note.freq;
+                        oscillator.type = 'sine';
+                        
+                        gainNode.gain.setValueAtTime(0.3, currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, currentTime + note.duration);
+                        
+                        oscillator.start(currentTime);
+                        oscillator.stop(currentTime + note.duration);
+                    }
+                    currentTime += note.duration;
+                });
+                
+                // Reset for loop
+                setTimeout(() => {
+                    isPlaying = false;
+                    currentTime = audioContext.currentTime;
+                }, (currentTime - audioContext.currentTime) * 1000);
+            }
+            
+            return {
+                play: playMelody,
+                stop: () => {
+                    isPlaying = false;
+                    // Create new audio context to stop all sounds
+                    audioContext.close();
+                }
+            };
+        }
+
+        // Time functions for WIT (UTC+8)
+        function getWITTime() {
+            const now = new Date();
+            const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const wit = new Date(utc + (8 * 3600000)); // UTC+8
+            return wit;
+        }
+
+        function updateClock() {
+            const wit = getWITTime();
+            const timeString = wit.toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('time-display').textContent = timeString;
+        }
+
+        function checkAlarms() {
+            const wit = getWITTime();
+            const currentDay = wit.toLocaleDateString('id-ID', { weekday: 'long' });
+            const currentTime = wit.toTimeString().slice(0, 5); // HH:MM format
+            
+            // Convert day names to match our data
+            const dayMap = {
+                'Minggu': 'Minggu',
+                'Senin': 'Senin',
+                'Selasa': 'Selasa',
+                'Rabu': 'Rabu',
+                'Kamis': 'Kamis',
+                'Jumat': 'Jumat',
+                'Sabtu': 'Sabtu'
+            };
+            
+            const todayInIndonesian = dayMap[currentDay] || currentDay;
+            
+            if (courses[todayInIndonesian]) {
+                courses[todayInIndonesian].forEach(course => {
+                    const courseTime = course.time;
+                    const alarmKey = `${todayInIndonesian}-${course.id}-${courseTime}`;
+                    
+                    // Calculate 5 minutes before course time
+                    const [hours, minutes] = courseTime.split(':').map(Number);
+                    const courseDate = new Date();
+                    courseDate.setHours(hours, minutes, 0, 0);
+                    
+                    const alarmTime = new Date(courseDate.getTime() - 5 * 60000); // 5 minutes before
+                    const alarmTimeString = alarmTime.toTimeString().slice(0, 5);
+                    
+                    // Check if it's time for alarm and hasn't been triggered today
+                    if (currentTime === alarmTimeString && !checkedAlarms.has(alarmKey)) {
+                        triggerAlarm(course);
+                        checkedAlarms.add(alarmKey);
+                    }
+                });
+            }
+        }
+
+        function triggerAlarm(course) {
+            const modal = document.getElementById('alarm-modal');
+            const message = document.getElementById('alarm-message');
+            
+            message.innerHTML = `
+                <strong>${course.name}</strong><br>
+                Dosen: ${course.lecturer}<br>
+                Waktu: ${course.time} WIT<br>
+                <em>5 menit lagi dimulai!</em>
+            `;
+            
+            modal.classList.remove('hidden');
+            
+            // Play Silhouette melody
+            if (silhouetteAudio) {
+                silhouetteAudio.play();
+                isPlaying = true;
+                document.getElementById('music-toggle').textContent = '🔊 Pause Music';
+            }
+            
+            // Auto dismiss after 60 seconds if not manually dismissed
+            setTimeout(() => {
+                if (!modal.classList.contains('hidden')) {
+                    dismissAlarm();
+                }
+            }, 60000);
+        }
+
+        function toggleMusic() {
+            const button = document.getElementById('music-toggle');
+            if (isPlaying) {
+                if (silhouetteAudio && silhouetteAudio.stop) {
+                    silhouetteAudio.stop();
+                }
+                isPlaying = false;
+                button.textContent = '🔇 Play Music';
+            } else {
+                if (silhouetteAudio) {
+                    silhouetteAudio.play();
+                }
+                isPlaying = true;
+                button.textContent = '🔊 Pause Music';
+            }
+        }
+
+        function dismissAlarm() {
+            document.getElementById('alarm-modal').classList.add('hidden');
+            if (silhouetteAudio && silhouetteAudio.stop) {
+                silhouetteAudio.stop();
+            }
+            isPlaying = false;
+        }
+
+        // Reset checked alarms at midnight
+        function resetDailyAlarms() {
+            const wit = getWITTime();
+            if (wit.getHours() === 0 && wit.getMinutes() === 0) {
+                checkedAlarms.clear();
+            }
+        }
+
+        // Tab functionality
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('bg-primary', 'text-white');
+                btn.classList.add('text-gray-600', 'hover:bg-gray-50');
+            });
+            
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+            document.getElementById(tabName + '-tab').classList.add('fade-in');
+            
+            const activeBtn = document.getElementById('tab-' + tabName);
+            activeBtn.classList.add('bg-primary', 'text-white');
+            activeBtn.classList.remove('text-gray-600', 'hover:bg-gray-50');
+        }
+
+        // Course management
+        document.getElementById('course-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const day = document.getElementById('day-select').value;
+            const courseName = document.getElementById('course-name').value;
+            const lecturerName = document.getElementById('lecturer-name').value;
+            const courseTime = document.getElementById('course-time').value;
+            
+            if (!day || !courseName || !lecturerName || !courseTime) {
+                alert('Mohon lengkapi semua field!');
+                return;
+            }
+            
+            if (!courses[day]) {
+                courses[day] = [];
+            }
+            
+            const courseId = Date.now().toString();
+            courses[day].push({
+                id: courseId,
+                name: courseName,
+                lecturer: lecturerName,
+                time: courseTime
+            });
+            
+            courses[day].sort((a, b) => a.time.localeCompare(b.time));
+            
+            localStorage.setItem('courses', JSON.stringify(courses));
+            renderCourses();
+            
+            this.reset();
+            
+            // Show success message
+            alert(`✅ Mata kuliah "${courseName}" berhasil ditambahkan!\n🎵 Alarm "Silhouette" akan berbunyi 5 menit sebelum jadwal dimulai.`);
+        });
+
+        function renderCourses() {
+            const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+            
+            days.forEach(day => {
+                const dayColumn = document.querySelector(`[data-day="${day}"] .courses-list`);
+                dayColumn.innerHTML = '';
+                
+                if (courses[day] && courses[day].length > 0) {
+                    courses[day].forEach(course => {
+                        const courseElement = document.createElement('div');
+                        courseElement.className = 'bg-gradient-to-r from-blue-50 to-indigo-50 p-3 rounded-lg border-l-4 border-primary fade-in relative';
+                        
+                        // Check if this course is coming up soon
+                        const wit = getWITTime();
+                        const currentDay = wit.toLocaleDateString('id-ID', { weekday: 'long' });
+                        const dayMap = {
+                            'Minggu': 'Minggu', 'Senin': 'Senin', 'Selasa': 'Selasa',
+                            'Rabu': 'Rabu', 'Kamis': 'Kamis', 'Jumat': 'Jumat', 'Sabtu': 'Sabtu'
+                        };
+                        const todayInIndonesian = dayMap[currentDay] || currentDay;
+                        
+                        let isUpcoming = false;
+                        if (day === todayInIndonesian) {
+                            const currentTime = wit.toTimeString().slice(0, 5);
+                            const [courseHours, courseMinutes] = course.time.split(':').map(Number);
+                            const [currentHours, currentMinutes] = currentTime.split(':').map(Number);
+                            
+                            const courseTimeInMinutes = courseHours * 60 + courseMinutes;
+                            const currentTimeInMinutes = currentHours * 60 + currentMinutes;
+                            
+                            // Highlight if course is within next 30 minutes
+                            if (courseTimeInMinutes > currentTimeInMinutes && courseTimeInMinutes - currentTimeInMinutes <= 30) {
+                                isUpcoming = true;
+                                courseElement.className = 'bg-gradient-to-r from-orange-100 to-red-100 p-3 rounded-lg border-l-4 border-naruto fade-in relative pulse-ring';
+                            }
+                        }
+                        
+                        courseElement.innerHTML = `
+                            <div class="flex justify-between items-start">
+                                <div class="flex-1">
+                                    <h4 class="font-semibold text-gray-800 text-sm">${course.name}</h4>
+                                    <p class="text-gray-600 text-xs mt-1">👨‍🏫 ${course.lecturer}</p>
+                                    <p class="text-primary text-xs font-medium mt-1">🕐 ${course.time} WIT</p>
+                                    ${isUpcoming ? '<p class="text-naruto text-xs font-bold mt-1">🎵 Silhouette akan segera dimainkan!</p>' : ''}
+                                </div>
+                                <button onclick="deleteCourse('${day}', '${course.id}')" class="text-red-500 hover:text-red-700 ml-2 text-sm">
+                                    ❌
+                                </button>
+                            </div>
+                        `;
+                        dayColumn.appendChild(courseElement);
+                    });
+                } else {
+                    dayColumn.innerHTML = '<p class="text-gray-400 text-center text-sm py-4">Belum ada mata kuliah</p>';
+                }
+            });
+        }
+
+        function deleteCourse(day, courseId) {
+            if (confirm('Yakin ingin menghapus mata kuliah ini?')) {
+                courses[day] = courses[day].filter(course => course.id !== courseId);
+                if (courses[day].length === 0) {
+                    delete courses[day];
+                }
+                localStorage.setItem('courses', JSON.stringify(courses));
+                renderCourses();
+            }
+        }
+
+        // Todo management
+        document.getElementById('todo-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const todoText = document.getElementById('todo-input').value.trim();
+            if (!todoText) return;
+            
+            const todo = {
+                id: Date.now().toString(),
+                text: todoText,
+                completed: false,
+                createdAt: new Date().toLocaleDateString('id-ID')
+            };
+            
+            todos.unshift(todo);
+            localStorage.setItem('todos', JSON.stringify(todos));
+            renderTodos();
+            
+            document.getElementById('todo-input').value = '';
+        });
+
+        function renderTodos() {
+            const todoList = document.getElementById('todo-list');
+            
+            if (todos.length === 0) {
+                todoList.innerHTML = '<p class="text-gray-500 text-center py-8">Belum ada tugas. Tambahkan tugas pertama Anda!</p>';
+                return;
+            }
+            
+            todoList.innerHTML = '';
+            todos.forEach(todo => {
+                const todoElement = document.createElement('div');
+                todoElement.className = `flex items-center justify-between p-4 rounded-lg border-2 transition-all duration-200 fade-in ${
+                    todo.completed 
+                        ? 'bg-green-50 border-green-200' 
+                        : 'bg-gray-50 border-gray-200 hover:border-primary'
+                }`;
+                
+                todoElement.innerHTML = `
+                    <div class="flex items-center space-x-3 flex-1">
+                        <input type="checkbox" ${todo.completed ? 'checked' : ''} 
+                               onchange="toggleTodo('${todo.id}')"
+                               class="w-5 h-5 text-primary rounded focus:ring-primary">
+                        <div class="flex-1">
+                            <p class="${todo.completed ? 'line-through text-gray-500' : 'text-gray-800'} font-medium">
+                                ${todo.text}
+                            </p>
+                            <p class="text-xs text-gray-500 mt-1">📅 ${todo.createdAt}</p>
+                        </div>
+                    </div>
+                    <button onclick="deleteTodo('${todo.id}')" class="text-red-500 hover:text-red-700 ml-4">
+                        🗑️
+                    </button>
+                `;
+                
+                todoList.appendChild(todoElement);
+            });
+        }
+
+        function toggleTodo(todoId) {
+            const todo = todos.find(t => t.id === todoId);
+            if (todo) {
+                todo.completed = !todo.completed;
+                localStorage.setItem('todos', JSON.stringify(todos));
+                renderTodos();
+            }
+        }
+
+        function deleteTodo(todoId) {
+            if (confirm('Yakin ingin menghapus tugas ini?')) {
+                todos = todos.filter(t => t.id !== todoId);
+                localStorage.setItem('todos', JSON.stringify(todos));
+                renderTodos();
+            }
+        }
+
+        // Daily tasks management
+        document.getElementById('daily-task-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const day = document.getElementById('task-day-select').value;
+            const taskText = document.getElementById('daily-task-input').value.trim();
+            
+            if (!day || !taskText) {
+                alert('Mohon pilih hari dan masukkan tugas!');
+                return;
+            }
+            
+            if (!dailyTasks[day]) {
+                dailyTasks[day] = [];
+            }
+            
+            const task = {
+                id: Date.now().toString(),
+                text: taskText,
+                completed: false
+            };
+            
+            dailyTasks[day].push(task);
+            localStorage.setItem('dailyTasks', JSON.stringify(dailyTasks));
+            renderDailyTasks();
+            
+            this.reset();
+        });
+
+        function renderDailyTasks() {
+            const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+            
+            days.forEach(day => {
+                const dayColumn = document.querySelector(`[data-day="${day}"] .daily-tasks-list`);
+                dayColumn.innerHTML = '';
+                
+                if (dailyTasks[day] && dailyTasks[day].length > 0) {
+                    dailyTasks[day].forEach(task => {
+                        const taskElement = document.createElement('div');
+                        taskElement.className = `flex items-center justify-between p-2 rounded border transition-all duration-200 fade-in ${
+                            task.completed 
+                                ? 'bg-green-50 border-green-200' 
+                                : 'bg-yellow-50 border-yellow-200'
+                        }`;
+                        
+                        taskElement.innerHTML = `
+                            <div class="flex items-center space-x-2 flex-1">
+                                <input type="checkbox" ${task.completed ? 'checked' : ''} 
+                                       onchange="toggleDailyTask('${day}', '${task.id}')"
+                                       class="w-4 h-4 text-primary rounded focus:ring-primary">
+                                <span class="${task.completed ? 'line-through text-gray-500' : 'text-gray-800'} text-sm">
+                                    ${task.text}
+                                </span>
+                            </div>
+                            <button onclick="deleteDailyTask('${day}', '${task.id}')" class="text-red-500 hover:text-red-700 text-xs">
+                                ❌
+                            </button>
+                        `;
+                        
+                        dayColumn.appendChild(taskElement);
+                    });
+                } else {
+                    dayColumn.innerHTML = '<p class="text-gray-400 text-center text-xs py-4">Belum ada tugas</p>';
+                }
+            });
+        }
+
+        function toggleDailyTask(day, taskId) {
+            const task = dailyTasks[day].find(t => t.id === taskId);
+            if (task) {
+                task.completed = !task.completed;
+                localStorage.setItem('dailyTasks', JSON.stringify(dailyTasks));
+                renderDailyTasks();
+            }
+        }
+
+        function deleteDailyTask(day, taskId) {
+            if (confirm('Yakin ingin menghapus tugas ini?')) {
+                dailyTasks[day] = dailyTasks[day].filter(t => t.id !== taskId);
+                if (dailyTasks[day].length === 0) {
+                    delete dailyTasks[day];
+                }
+                localStorage.setItem('dailyTasks', JSON.stringify(dailyTasks));
+                renderDailyTasks();
+            }
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize Silhouette melody
+            silhouetteAudio = createSilhouetteMelody();
+            
+            // Update clock every second
+            updateClock();
+            setInterval(updateClock, 1000);
+            
+            // Check for alarms every minute
+            setInterval(checkAlarms, 60000);
+            
+            // Reset daily alarms at midnight
+            setInterval(resetDailyAlarms, 60000);
+            
+            // Render initial data
+            renderCourses();
+            renderTodos();
+            renderDailyTasks();
+            
+            // Initial alarm check
+            checkAlarms();
+        });
+
+        // Handle page visibility change to ensure alarms work when tab is not active
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                checkAlarms();
+                renderCourses(); // Refresh to show upcoming classes
+            }
+        });
+
+        // Handle click outside modal to dismiss
+        document.getElementById('alarm-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                dismissAlarm();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9815fda7628cce53',t:'MTc1ODI1MjQ4NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
